@@ -1,0 +1,3 @@
+Name;Phone;City
+Anna Schmidt;0151234567;Munich
+Bob Lee;0309876543;Berlin

@@ -1,0 +1,23 @@
+[package]
+name = "tinyybox-app"
+description = "The tinyybox desktop app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+# Tauri needs a newer compiler than the engine does.
+rust-version = "1.94"
+
+[dependencies]
+tinyybox-core = { path = "../tinyybox-core" }
+tinyybox-import = { path = "../tinyybox-import" }
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tauri = "2.11.6"
+tauri-plugin-dialog = "2.7.3"
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[build-dependencies]
+tauri-build = "2.6.3"

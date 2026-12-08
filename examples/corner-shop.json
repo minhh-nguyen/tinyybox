@@ -1,0 +1,85 @@
+{
+  "format": 1,
+  "name": "Corner Shop",
+  "tables": [
+    {
+      "id": "tbl_products",
+      "name": "products",
+      "label": "Products",
+      "columns": [
+        {
+          "id": "col_name",
+          "name": "name",
+          "label": "Name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "col_price",
+          "name": "price_cents",
+          "label": "Price (cents)",
+          "type": "integer",
+          "required": true,
+          "default": 0
+        },
+        {
+          "id": "col_unit",
+          "name": "unit",
+          "label": "Unit",
+          "type": "choice",
+          "choices": ["piece", "kg", "box"],
+          "default": "piece"
+        },
+        {
+          "id": "col_in_stock",
+          "name": "in_stock",
+          "label": "In stock",
+          "type": "bool",
+          "default": true
+        },
+        {
+          "id": "col_added",
+          "name": "added_on",
+          "label": "Added",
+          "type": "date"
+        }
+      ]
+    },
+    {
+      "id": "tbl_sales",
+      "name": "sales",
+      "label": "Sales",
+      "columns": [
+        {
+          "id": "col_product",
+          "name": "product",
+          "label": "Product",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "col_quantity",
+          "name": "quantity",
+          "label": "Quantity",
+          "type": "integer",
+          "required": true,
+          "default": 1
+        },
+        {
+          "id": "col_total",
+          "name": "total_cents",
+          "label": "Total (cents)",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "id": "col_sold_at",
+          "name": "sold_at",
+          "label": "Sold at",
+          "type": "datetime",
+          "required": true
+        }
+      ]
+    }
+  ]
+}

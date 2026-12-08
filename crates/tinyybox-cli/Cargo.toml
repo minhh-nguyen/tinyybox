@@ -1,0 +1,17 @@
+[package]
+name = "tinyybox-cli"
+description = "Command line front end for the tinyybox storage engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "tybx"
+path = "src/main.rs"
+
+[dependencies]
+tinyybox-core = { path = "../tinyybox-core" }
+anyhow.workspace = true
+clap.workspace = true
+serde_json.workspace = true
