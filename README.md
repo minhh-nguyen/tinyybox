@@ -61,11 +61,13 @@ How changes are applied, and what the file contains, is described in [`docs/stor
 
 ## Roadmap
 
-- **Next**: try it with a real shop, then fix what confuses people; CSV export.
-- **Then**: templates, forms, queries and reports, drag-and-drop design.
-- **Later**: automatic duplicate finding, computed columns, printed reports, backup retention.
+The goal is **messy Excel in, clean Excel out**.
 
-The reasoning is in [`docs/spreadsheet-first-design.md`](docs/spreadsheet-first-design.md).
+- **Next**: find duplicate names, export to Excel, then try it with real people.
+- **Then**: totals, a phone app.
+- **Later**: sync between devices; templates, forms, queries and reports, drag-and-drop design; backup retention.
+
+The reasoning is in [`docs/direction.md`](docs/direction.md).
 
 ## Development
 

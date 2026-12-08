@@ -1,7 +1,7 @@
 # First target: a small bakery
 
-The first goal tinyybox tries to achieve. The bakery is a test case; tinyybox
-remains a general tool for any small shop.
+The first goal tinyybox tries to achieve, following [the direction](direction.md).
+The bakery is a test case; tinyybox remains a general tool for any small shop.
 
 ## User
 
@@ -14,28 +14,31 @@ counted separately.
 
 ## What they need to do
 
-1. Keep a list of products and prices.
-2. Record a sale by picking a product from that list.
-3. See today's total sales.
+1. Drop in their sales spreadsheet.
+2. Combine the names that tinyybox suggests are the same.
+3. Export the clean data to Excel.
 
-## Tables
+## Lists
 
-- **Products:** name, price
+- **Products:** name
 - **Sales:** date, product (picked from Products), quantity, price at the time
   of sale
 
 ## Screens
 
-- Product list
+- Import preview
+- Product list, with suggested duplicates
 - Sales list
-- Today's total
 
 ## Not in the first version
 
+- Today's total
+- Phone app and sync
 - Drag and drop
 - Printing
 - Custom reports
 
 ## It works if
 
-The owner can record a sale without help.
+The owner turns their own messy spreadsheet into a clean one in about a minute,
+without help.
