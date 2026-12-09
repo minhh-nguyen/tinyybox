@@ -38,6 +38,7 @@ crates/tinyybox-core/
   types.rs      Project / TableDef / ColumnDef / Literal, validation
   sql.rs        identifier quoting, literals, DDL, rebuild statements
   diff.rs       read-only planning: stored schema -> ordered Op list
+  link.rs       read-only planning: connect a column to another table
   migrate.rs    executes a Plan inside one transaction
   verify.rs     physical schema vs. stored definitions
   store.rs      open/create, metadata, apply, backups, row reads
@@ -51,7 +52,7 @@ crates/tinyybox-import/
 crates/tinyybox-app/
   lib.rs        Session: every command the UI can call, no window needed
   main.rs       Tauri shell
-  ui/           plain HTML, CSS and JavaScript; no bundler
+  ui/           plain HTML, CSS and JavaScript, one file per screen; no bundler
 ```
 
 `Store::plan` is read-only. `Store::apply` (or `apply_with_records`, which also
@@ -71,7 +72,7 @@ issue DDL itself.
    from `_tybx_objects`. If you add DDL, add the definition field that drives it
    and make `verify` compare it.
 4. **All DDL goes through planning.** No ad-hoc `ALTER`/`CREATE` calls outside
-   `diff.rs` + `migrate.rs`. Adding an operation means touching all of: `Op`,
+   `diff.rs`, `link.rs` and `migrate.rs`. Adding an operation means touching all of: `Op`,
    `Op::summary`, `Op::is_destructive`, `diff::plan`, `migrate::execute`, and
    tests.
 5. **Stable ids.** `TableDef::id` and `ColumnDef::id` are referenced by future

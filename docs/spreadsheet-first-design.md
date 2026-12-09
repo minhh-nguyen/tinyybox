@@ -18,11 +18,11 @@ forms, reports.
 
 ## Approaches considered
 
-| Start with | Trade-off |
-| --- | --- |
+| Start with               | Trade-off                                           |
+| ------------------------ | --------------------------------------------------- |
 | **Spreadsheet (chosen)** | uses data people already have; messy files are hard |
-| Template | easy to build; may not fit |
-| Blank canvas | most freedom; users must know what to build |
+| Template                 | easy to build; may not fit                          |
+| Blank canvas             | most freedom; users must know what to build         |
 
 ## Implementation choices
 

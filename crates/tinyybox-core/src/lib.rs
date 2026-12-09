@@ -7,6 +7,7 @@
 
 mod diff;
 mod error;
+mod link;
 mod migrate;
 mod records;
 mod sql;

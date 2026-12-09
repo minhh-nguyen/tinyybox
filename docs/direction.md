@@ -9,11 +9,11 @@ your own computer, with no account.
 
 ## What makes tinyybox different
 
-| Strength | What the user gets | Today |
-| --- | --- | --- |
-| **Cleans up files** | names spelled several ways become one | import and links work; duplicates are combined by hand |
+| Strength               | What the user gets                                       | Today                                                                      |
+| ---------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------- |
+| **Cleans up files**    | names spelled several ways become one                    | import and links work; duplicates are combined by hand                     |
 | **Light and portable** | a small app and one data file to carry between computers | 8.4 MB Mac program; not packaged, not tried on Windows or from a USB stick |
-| **Fast** | no waiting | 100,000 rows import in about 0.3 s on an Apple M5 |
+| **Fast**               | no waiting                                               | 100,000 rows import in about 0.3 s on an Apple M5                          |
 
 A no-code database in one offline SQLite file is not new: Grist Desktop and
 indiDatabase already do that. The combination above is our bet. We have not yet

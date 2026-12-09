@@ -18,7 +18,7 @@ fn a_spreadsheet_becomes_an_editable_file() {
 
     let mut session = Session::default();
     let preview = session.call("preview", json!({ "path": sheet })).unwrap();
-    assert_eq!(preview[0]["columns"][0]["own_list"], true);
+    assert_eq!(preview[0]["columns"][0]["own_list"], false);
     let project = session
         .call("import", json!({ "choices": choices(), "path": file }))
         .unwrap();
@@ -65,4 +65,34 @@ fn a_failed_import_leaves_no_file_behind_and_never_overwrites_one() {
         .call("import", json!({ "choices": choices(), "path": file }))
         .is_err());
     assert_eq!(std::fs::read_to_string(&file).unwrap(), "precious");
+}
+
+#[test]
+fn two_imported_files_can_be_linked_from_either_end() {
+    let dir = TempDir::new().unwrap();
+    let mut session = Session::default();
+    let mut project = Value::Null;
+    for (name, text) in [
+        ("sales", "Customer,Total\nBob ,1.00\nAnna,2.00\nBob,3.00\n"),
+        ("customers", "Name,City\nAnna,Munich\nBob,Berlin\n"),
+    ] {
+        let sheet = dir.path().join(format!("{name}.csv"));
+        std::fs::write(&sheet, text).unwrap();
+        let choices = session.call("preview", json!({ "path": sheet })).unwrap();
+        let file = dir.path().join("shop.tybx");
+        project = session
+            .call("import", json!({ "choices": choices, "path": file }))
+            .unwrap();
+    }
+    let customer = &project["tables"][0]["columns"][0]["id"];
+    let name = &project["tables"][1]["columns"][0]["id"];
+
+    let backwards = json!({ "column": name, "key": customer });
+    let plan = session.call("plan_link", backwards).unwrap();
+    assert_eq!(
+        plan,
+        json!({ "column": customer, "key": name, "found": 2, "missing": 0 })
+    );
+    let project = session.call("link", plan).unwrap();
+    assert_eq!(project["tables"][0]["columns"][0]["type"], "link");
 }

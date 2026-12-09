@@ -6,11 +6,21 @@
   "app": {
     "withGlobalTauri": true,
     "windows": [
-      { "title": "tinyybox", "width": 1100, "height": 720, "minWidth": 720, "minHeight": 480 }
+      {
+        "title": "tinyybox",
+        "width": 1100,
+        "height": 720,
+        "minWidth": 720,
+        "minHeight": 480
+      }
     ],
     "security": {
       "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost"
     }
   },
-  "bundle": { "active": true, "targets": "all", "icon": ["icons/icon.png", "icons/icon.icns", "icons/icon.ico"] }
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": ["icons/icon.png", "icons/icon.icns", "icons/icon.ico"]
+  }
 }

@@ -9,6 +9,7 @@ use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 
 use crate::diff::{self, Op, Plan};
 use crate::error::{Error, Result};
+use crate::link;
 use crate::migrate;
 use crate::records::{self, NewRecord};
 use crate::sql::quote_ident;
@@ -233,9 +234,6 @@ impl Store {
         project.validate()?;
         let old = self.tables()?;
         let plan = diff::plan(&self.conn, &old, project)?;
-        if plan.destructive() && !options.allow_destructive {
-            return Err(Error::Destructive(plan.destructive_reasons()));
-        }
 
         for record in records {
             let table = records::find_table(&project.tables, &record.table)?;
@@ -251,11 +249,41 @@ impl Store {
             }
             records::check_new(table, &record.values)?;
         }
+        self.carry_out(project, plan, options, records)
+    }
+
+    /// What [`Store::link`] would do. Does not modify the file.
+    pub fn plan_link(&self, column: &str, key: &str) -> Result<Plan> {
+        Ok(link::plan_link(&self.conn, &self.tables()?, column, key)?.1)
+    }
+
+    /// Turn the column with id `column` into a link to the table that has the
+    /// column with id `key`: each value becomes a link to the record with an
+    /// equal value there. Values not found get a new record.
+    pub fn link(&mut self, column: &str, key: &str, options: ApplyOptions) -> Result<Applied> {
+        let mut project = self.project()?;
+        let (tables, plan) = link::plan_link(&self.conn, &project.tables, column, key)?;
+        project.tables = tables;
+        project.validate()?;
+        self.carry_out(&project, plan, options, &[])
+    }
+
+    /// Gate, back up and commit a plan that leads to `project`.
+    fn carry_out(
+        &mut self,
+        project: &Project,
+        plan: Plan,
+        options: ApplyOptions,
+        records: &[NewRecord],
+    ) -> Result<Applied> {
+        if plan.destructive() && !options.allow_destructive {
+            return Err(Error::Destructive(plan.destructive_reasons()));
+        }
 
         // Metadata-only edits (labels, display order, project name) produce no
         // DDL, so the definition is written even when the plan is empty. A
         // brand-new file has nothing to lose, so it needs no backup.
-        let backup = if !plan.is_empty() && !old.is_empty() && options.backup {
+        let backup = if !plan.is_empty() && !self.tables()?.is_empty() && options.backup {
             Some(self.backup()?)
         } else {
             None

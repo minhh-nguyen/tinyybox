@@ -111,6 +111,16 @@ The double underscore is impossible in user names, so the temporary table cannot
 collide with real data. A table rename, when needed, runs before the rebuild so
 the copy reads from the final name.
 
+### Linking columns
+
+Connecting a column to another list replaces each of its values by the `id` of
+the record with an equal value there, adding records for values not found, and
+then rebuilds the table with a `link` column. It is destructive, so it is gated
+and backed up.
+
+It is refused if the values have nothing in common, or if a value appears more
+than once in the list linked to.
+
 ### Pre-flight data checks
 
 A rebuild is refused, before anything is written, if:

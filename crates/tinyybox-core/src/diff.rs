@@ -34,6 +34,17 @@ pub enum Op {
         from: String,
         to: String,
     },
+    /// Replace values by the ids of the records they name. The rebuild that
+    /// changes the column's type follows.
+    LinkColumn {
+        table: String,
+        column: String,
+        target: String,
+        key: String,
+        /// Different values that name a record, and that need a new one.
+        found: i64,
+        missing: i64,
+    },
     RebuildTable {
         table: String,
         old: TableDef,
@@ -46,7 +57,7 @@ pub enum Op {
 impl Op {
     pub fn is_destructive(&self) -> bool {
         match self {
-            Op::DropTable { .. } => true,
+            Op::DropTable { .. } | Op::LinkColumn { .. } => true,
             Op::RebuildTable { destructive, .. } => *destructive,
             _ => false,
         }
@@ -73,6 +84,16 @@ impl Op {
             Op::RenameColumn { table, from, to } => {
                 format!("rename column `{table}.{from}` to `{to}`")
             }
+            Op::LinkColumn {
+                table,
+                column,
+                target,
+                key,
+                missing,
+                ..
+            } => format!(
+                "link `{table}.{column}` to `{target}.{key}`, adding {missing} record(s) [destructive]"
+            ),
             Op::RebuildTable {
                 table,
                 reasons,

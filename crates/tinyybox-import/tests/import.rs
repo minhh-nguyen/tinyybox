@@ -47,12 +47,13 @@ anna schmidt,Coffee,1.00,2026-01-05
 fn imports_a_spreadsheet_as_linked_lists() {
     let dir = TempDir::new().unwrap();
     let sheet = read_one(file(&dir, "sales.csv", SALES.as_bytes()));
-    let preview = preview_one(&sheet);
+    let mut preview = preview_one(&sheet);
     assert_eq!(preview.list_name, "sales");
     assert_eq!(preview.row_count, 4);
     assert_eq!(preview.sample[0][2], "2.50");
-    let own: Vec<bool> = preview.columns.iter().map(|c| c.own_list).collect();
-    assert_eq!(own, [true, true, false, false]);
+    assert!(preview.columns.iter().all(|c| !c.own_list));
+    preview.columns[0].own_list = true;
+    preview.columns[1].own_list = true;
 
     let mut store = Store::create(dir.path().join("s.tybx"), "Shop").unwrap();
     let (project, records) = build(

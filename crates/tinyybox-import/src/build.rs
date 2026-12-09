@@ -95,7 +95,7 @@ pub fn build(
                     continue;
                 };
                 if let (Some(list), Literal::Text(text)) = (list, &value) {
-                    value = Literal::Int(lists[*list].id_of(text.trim(), &mut records));
+                    value = Literal::Int(lists[*list].id_of(text, &mut records));
                 }
                 values.insert(column.clone(), Some(value));
             }

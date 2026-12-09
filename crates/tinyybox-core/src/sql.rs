@@ -104,6 +104,24 @@ pub fn rename_table_sql(from: &str, to: &str) -> String {
     )
 }
 
+/// Statements that replace each value of `column` by the id of the row of
+/// `target` that has it in `key`, first adding rows for values not found.
+pub fn link_statements(table: &str, column: &str, target: &str, key: &str) -> [String; 2] {
+    let [table, column, target, key] = [table, column, target, key].map(quote_ident);
+    [
+        format!(
+            "INSERT INTO {target} ({key}) SELECT {column} FROM {table}
+             WHERE {column} IS NOT NULL
+               AND {column} NOT IN (SELECT {key} FROM {target} WHERE {key} IS NOT NULL)
+             GROUP BY {column} ORDER BY MIN(\"id\")"
+        ),
+        format!(
+            "UPDATE {table} SET {column} = x.\"id\" FROM {target} AS x
+             WHERE x.{key} = {table}.{column}"
+        ),
+    ]
+}
+
 /// Statements that rebuild a table in place while keeping the rows that are
 /// still representable.
 ///

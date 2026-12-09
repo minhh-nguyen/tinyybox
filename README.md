@@ -23,12 +23,13 @@ You need Rust 1.94 or newer. On Linux, also install [Tauri's prerequisites](http
 cargo run -p tinyybox-app
 ```
 
-Drop in a spreadsheet, for example [`examples/samples/02-three-sheets.xlsx`](examples/samples/02-three-sheets.xlsx), check the preview, and import it.
+Drop in a spreadsheet, for example [`examples/file-types/02-three-sheets.xlsx`](examples/file-types/02-three-sheets.xlsx), check the preview, and import it.
 
 What works today:
 
 - Import Excel, OpenDocument, CSV and other text files. Each sheet becomes a list; untick the ones you don't want.
 - Link lists: when two sheets share names, such as customers, tinyybox suggests a link.
+- Connect lists from different files: drag a column onto the matching column of another list.
 - Search and edit records. Typing in a linked field suggests existing names.
 - Combine duplicate records, and undo edits.
 

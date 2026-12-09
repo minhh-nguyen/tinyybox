@@ -6,7 +6,7 @@ use anyhow::{bail, Context, Result};
 use serde::de::DeserializeOwned;
 use serde::Deserialize;
 use serde_json::{json, Value};
-use tinyybox_core::{ApplyOptions, Change, Store, Undo, Values};
+use tinyybox_core::{ApplyOptions, Change, Op, Store, Undo, Values};
 use tinyybox_import::{Choices, Sheet};
 
 /// The open file, the sheets being previewed, and the edits to undo.
@@ -38,6 +38,13 @@ struct QueryArgs {
     limit: u32,
     #[serde(default)]
     offset: u32,
+}
+
+/// Ids of the column to turn into a link and of the column it must match.
+#[derive(Deserialize)]
+struct LinkArgs {
+    column: String,
+    key: String,
 }
 
 #[derive(Deserialize)]
@@ -91,6 +98,17 @@ impl Session {
                     .link_options(&args.table, &args.search, args.limit)?;
                 Ok(serde_json::to_value(options)?)
             }
+            "plan_link" => self.plan_link(parse(args)?),
+            "link" => {
+                let args: LinkArgs = parse(args)?;
+                let options = ApplyOptions {
+                    allow_destructive: true,
+                    ..ApplyOptions::default()
+                };
+                self.store()?.link(&args.column, &args.key, options)?;
+                self.undo.clear();
+                self.project()
+            }
             "insert" => self.edit(args, |s, a| s.insert_record(&a.table, &a.values)),
             "update" => self.edit(args, |s, a| s.update_record(&a.table, a.id, &a.values)),
             "delete" => self.edit(args, |s, a| s.delete_record(&a.table, a.id)),
@@ -125,6 +143,23 @@ impl Session {
         let change = action(self.store()?, &args)?;
         self.undo.push(change.undo);
         Ok(json!({ "id": change.id }))
+    }
+
+    /// Users should not have to know which way a link points, so if one way is
+    /// impossible, try the other.
+    fn plan_link(&mut self, LinkArgs { column, key }: LinkArgs) -> Result<Value> {
+        let store = self.store()?;
+        let (plan, column, key) = match store.plan_link(&column, &key) {
+            Ok(plan) => (plan, column, key),
+            Err(error) => match store.plan_link(&key, &column) {
+                Ok(plan) => (plan, key, column),
+                Err(_) => return Err(error.into()),
+            },
+        };
+        let Some(Op::LinkColumn { found, missing, .. }) = plan.ops.first() else {
+            bail!("These columns cannot be connected.");
+        };
+        Ok(json!({ "column": column, "key": key, "found": found, "missing": missing }))
     }
 
     fn import(&mut self, choices: &[Option<Choices>], path: Option<&Path>) -> Result<()> {

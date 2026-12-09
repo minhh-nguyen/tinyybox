@@ -16,27 +16,6 @@ const MONEY_WORDS: &[&str] = &[
     "umsatz",
 ];
 const COUNT_WORDS: &[&str] = &["quantity", "qty", "count", "number", "menge", "anzahl"];
-const LIST_WORDS: &[&str] = &[
-    "customer",
-    "client",
-    "product",
-    "item",
-    "supplier",
-    "vendor",
-    "category",
-    "employee",
-    "kunde",
-    "produkt",
-    "artikel",
-    "lieferant",
-    "kategorie",
-    "mitarbeiter",
-];
-const DETAIL_WORDS: &[&str] = &[
-    "id", "no", "nr", "number", "nummer", "email", "mail", "phone", "telefon", "address",
-    "adresse", "note", "notes",
-];
-
 /// Suggest how to import the sheets of a file.
 pub fn preview(sheets: &[Sheet]) -> Vec<Preview> {
     sheets
@@ -62,11 +41,7 @@ fn preview_sheet(sheet: &Sheet, sheets: &[Sheet]) -> Preview {
             PreviewColumn {
                 label: label.clone(),
                 ty: reading.ty,
-                own_list: link.is_some()
-                    || can_own_list
-                        && has_word(label, LIST_WORDS)
-                        && !has_word(label, DETAIL_WORDS)
-                        && repeats(sheet, index),
+                own_list: link.is_some(),
                 can_own_list,
                 link,
             }
@@ -243,7 +218,7 @@ impl Reading {
             (ColumnType::Date, Cell::Text(text)) => {
                 parse_date(text.trim(), self.date).map(Literal::Text)
             }
-            _ => Some(Literal::Text(cell.display())),
+            _ => Some(Literal::Text(cell.display().trim().to_string())),
         }
     }
 }

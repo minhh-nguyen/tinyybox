@@ -504,3 +504,116 @@ fn refuses_to_swap_table_names_in_one_step() {
     swapped.tables[1].name = "alpha".into();
     assert!(matches!(store.plan(&swapped), Err(Error::Invalid(_))));
 }
+
+/// Two lists as imported from two files: sales name customers as plain text.
+fn unlinked(dir: &TempDir) -> Store {
+    let mut store = create(dir);
+    let text = |id: &str, name: &str| ColumnDef::new(id, name, name, ColumnType::Text);
+    let project = Project::new("Corner Shop")
+        .table(
+            TableDef::new("tbl_s", "sales", "Sales")
+                .column(text("s_note", "note"))
+                .column(text("s_customer", "customer")),
+        )
+        .table(
+            TableDef::new("tbl_c", "customers", "Customers")
+                .column(text("c_name", "name"))
+                .column(text("c_city", "city")),
+        );
+    apply(&mut store, &project);
+    store
+        .connection()
+        .execute_batch(
+            "INSERT INTO t_customers (name, city) VALUES ('Anna', 'Munich'), ('Bob', 'Berlin');
+             INSERT INTO t_sales (note, customer) VALUES
+               ('a', 'Bob'), ('b', 'Anna'), ('c', NULL), ('d', 'Zoe'), ('e', 'Zoe');",
+        )
+        .unwrap();
+    store
+}
+
+const LINK: ApplyOptions = ApplyOptions {
+    allow_destructive: true,
+    backup: false,
+};
+
+#[test]
+fn links_a_column_and_adds_what_is_missing() {
+    let dir = TempDir::new().unwrap();
+    let mut store = unlinked(&dir);
+    let plan = store.plan_link("s_customer", "c_name").unwrap();
+    assert!(matches!(
+        plan.ops[0],
+        Op::LinkColumn {
+            found: 2,
+            missing: 1,
+            ..
+        }
+    ));
+    store.link("s_customer", "c_name", LINK).unwrap();
+
+    let column = &store.project().unwrap().tables[0].columns[1];
+    assert_eq!(column.id, "s_customer");
+    assert_eq!(column.ty, ColumnType::Link);
+    assert_eq!(store.verify().unwrap(), Vec::<String>::new());
+    let page = store.records("tbl_s", "", 10, 0).unwrap();
+    let names: Vec<_> = page
+        .records
+        .iter()
+        .map(|r| (r.id, r.labels.get("s_customer").map(String::as_str)))
+        .collect();
+    assert_eq!(
+        names,
+        [
+            (1, Some("Bob")),
+            (2, Some("Anna")),
+            (3, None),
+            (4, Some("Zoe")),
+            (5, Some("Zoe"))
+        ]
+    );
+    assert_eq!(store.records("tbl_c", "", 10, 0).unwrap().total, 3);
+}
+
+#[test]
+fn linking_is_gated_and_backed_up() {
+    let dir = TempDir::new().unwrap();
+    let mut store = unlinked(&dir);
+    let refused = store.link("s_customer", "c_name", ApplyOptions::default());
+    assert!(matches!(refused, Err(Error::Destructive(_))));
+
+    let options = ApplyOptions {
+        backup: true,
+        ..LINK
+    };
+    let applied = store.link("s_customer", "c_name", options).unwrap();
+    let backup = Store::open(applied.backup.unwrap()).unwrap();
+    assert_eq!(backup.tables().unwrap()[0].columns[1].ty, ColumnType::Text);
+    let names = backup.rows("sales", 1).unwrap().rows;
+    assert!(names[0].contains(&Some("Bob".to_string())));
+}
+
+#[test]
+fn refuses_links_that_make_no_sense() {
+    let dir = TempDir::new().unwrap();
+    let mut store = unlinked(&dir);
+    let before = store.project().unwrap();
+    let pairs = [
+        // "Zoe" was sold to twice, so a customer cannot point at one sale.
+        ("c_name", "s_customer"),
+        // Nothing in common.
+        ("s_note", "c_name"),
+        // The same list.
+        ("s_note", "s_customer"),
+    ];
+    store
+        .connection()
+        .execute("UPDATE t_customers SET name = 'Zoe' WHERE id = 1", [])
+        .unwrap();
+    for (column, key) in pairs {
+        let refused = store.link(column, key, LINK);
+        assert!(matches!(refused, Err(Error::Link(_))), "{column} {key}");
+    }
+    assert_eq!(store.project().unwrap(), before);
+    assert_eq!(store.verify().unwrap(), Vec::<String>::new());
+}

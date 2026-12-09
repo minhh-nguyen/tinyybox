@@ -39,6 +39,10 @@ pub enum Error {
     #[error("this record is still used by {count} other record(s)")]
     InUse { count: usize },
 
+    /// Two columns cannot be linked. The message is meant for the user.
+    #[error("{0}")]
+    Link(String),
+
     /// The physical schema no longer matches the stored definitions.
     #[error("schema drift detected:\n  - {}", .0.join("\n  - "))]
     Drift(Vec<String>),
